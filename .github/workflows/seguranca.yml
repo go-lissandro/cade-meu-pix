@@ -1,0 +1,35 @@
+# Análise de dependências Python vulneráveis com pip-audit.
+# Informativo por enquanto: reporta sem bloquear o PR.
+# Para tornar bloqueante, remova a linha "continue-on-error".
+name: Segurança (dependências)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Toda segunda às 09:00 UTC, para pegar CVE novo mesmo sem commit.
+    - cron: "0 9 * * 1"
+
+jobs:
+  pip-audit:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gera a lista de dependências a partir do pyproject
+        run: |
+          python - <<'PY' > requirements-audit.txt
+          import tomllib, pathlib
+          d = tomllib.loads(pathlib.Path("app/pyproject.toml").read_text())
+          deps = d["project"]["dependencies"] + d["project"].get("optional-dependencies", {}).get("dev", [])
+          print("\n".join(deps))
+          PY
+      - name: pip-audit
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements-audit.txt --progress-spinner off

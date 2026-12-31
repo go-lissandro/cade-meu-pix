@@ -1,0 +1,37 @@
+# Roda os testes (pytest) para pegar quebras antes de ir para produção.
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    env:
+      # Valores de teste; o pydantic Settings exige estes dois campos.
+      DATABASE_URL: "sqlite:///./test.db"
+      SECRET_KEY: "ci-teste-nao-usar-em-producao"
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Instala as dependências (lidas do pyproject)
+        run: |
+          python - <<'PY' > /tmp/reqs.txt
+          import tomllib, pathlib
+          d = tomllib.loads(pathlib.Path("app/pyproject.toml").read_text())
+          deps = d["project"]["dependencies"] + d["project"].get("optional-dependencies", {}).get("dev", [])
+          print("\n".join(deps))
+          PY
+          pip install -r /tmp/reqs.txt
+      - name: pytest
+        run: pytest app/tests -q
