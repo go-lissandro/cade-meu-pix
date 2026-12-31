@@ -2,6 +2,8 @@
 
 Sistema de gestão de cobranças que automatiza o envio de lembretes por WhatsApp e acompanha o status de cada pagamento. Pensado para autônomos e pequenos negócios que cobram clientes de forma recorrente e hoje fazem isso na mão.
 
+> **Frontend:** o painel web que consome esta API está em [cade-meu-pix-front](https://github.com/go-lissandro/cade-meu-pix-front).
+
 ## O que resolve
 
 Cadastrar clientes e cobranças, disparar a cobrança pelo WhatsApp na data certa, reenviar segundo uma regra configurável e ter um painel com o que está pendente, pago e vencido — sem depender de planilha nem de lembrete manual.
