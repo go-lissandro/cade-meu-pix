@@ -1,0 +1,37 @@
+# Lint e code smell com Ruff.
+# Gate rígido: erros que quebram o código (sintaxe, nome indefinido, redefinição).
+# Passo informativo: code smell e formatação (não bloqueia o PR).
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instala o Ruff
+        run: pip install ruff
+      # Gate: só o que de fato quebra o código. Se falhar, o PR trava.
+      - name: Ruff (erros críticos)
+        run: ruff check . --select E9,F63,F7,F82
+      # Informativo: code smell e boas práticas. Não bloqueia.
+      - name: Ruff (code smell, informativo)
+        if: always()
+        continue-on-error: true
+        run: ruff check . --select E,F,B,UP,SIM,DTZ,PERF
+      # Informativo: formatação. Não bloqueia.
+      - name: Ruff format (informativo)
+        if: always()
+        continue-on-error: true
+        run: ruff format --check .
