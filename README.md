@@ -60,3 +60,11 @@ python -m pytest
 ```
 
 > Projeto pessoal, em evolução.
+
+## Autor
+
+Projeto de **Lissandro Miranda Rocha**, desenvolvedor full stack em Belo Horizonte.
+
+- Página do projeto: [Cadê Meu Pix — Lissandro Miranda Rocha](https://go-lissandro.github.io/projetos/cade-meu-pix/)
+- Portfólio: [Lissandro Miranda Rocha](https://go-lissandro.github.io/)
+- LinkedIn: [lissandro-miranda-rocha](https://www.linkedin.com/in/lissandro-miranda-rocha)
