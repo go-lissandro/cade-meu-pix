@@ -21,4 +21,5 @@ class UserOut(BaseModel):
     name: str
     email: str
     is_active: bool
+    is_demo: bool = False
     created_at: datetime
