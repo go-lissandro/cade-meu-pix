@@ -51,6 +51,24 @@ docker compose up --build   # sobe Postgres, Redis, API, worker e beat
 
 Sem Docker: `pip install -e ".[dev]"` dentro de `app/` e, a partir dali, `uvicorn app.main:app --reload`.
 
+## Publicação
+
+A API roda na Vercel e o banco no Neon, nos planos gratuitos ([spec](docs/specs/0001-publicacao-gratuita-com-demo.md)). A Vercel lê `vercel.json` e `requirements.txt` na raiz. Variáveis:
+
+| Variável | Valor |
+|----------|-------|
+| `DATABASE_URL` | URL do Neon, do jeito que ele entrega |
+| `SECRET_KEY` | texto aleatório longo, por exemplo `openssl rand -hex 32` |
+| `CORS_ORIGINS` | endereço do site |
+| `DEMO_MODE` | `true` |
+| `DATABASE_POOL_SIZE` / `DATABASE_MAX_OVERFLOW` | `1` / `4` |
+
+Crie as tabelas uma vez, com a `DATABASE_URL` do Neon: `python -m app.scripts.criar_tabelas`.
+
+Com `DEMO_MODE=true`, cada visitante entra numa conta temporária com dados fictícios, apagada depois de 24 horas, e o cadastro fica fechado. Os envios por WhatsApp e e-mail não rodam nesse ambiente.
+
+Quem já tinha um banco antes desta versão precisa da coluna nova: `ALTER TABLE users ADD COLUMN is_demo boolean NOT NULL DEFAULT false;`
+
 ## Testes
 
 ```bash
