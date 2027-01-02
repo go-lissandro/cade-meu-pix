@@ -39,7 +39,7 @@ def test_api_sobe_sem_celery_nem_redis():
         "import sys; sys.modules['celery'] = None; sys.modules['redis'] = None; "
         "from app.main import app; assert app"
     )
-    env = {"DATABASE_URL": "sqlite://", "SECRET_KEY": "x", "PYTHONPATH": str(RAIZ)}
+    env = {"DATABASE_URL": "sqlite:///./test.db", "SECRET_KEY": "x", "PYTHONPATH": str(RAIZ)}
     r = subprocess.run([sys.executable, "-c", codigo], env=env, cwd=RAIZ, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
 

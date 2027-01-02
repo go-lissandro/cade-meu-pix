@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from functools import lru_cache
 
@@ -16,6 +17,11 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     DATABASE_POOL_SIZE: int = 10
     DATABASE_MAX_OVERFLOW: int = 20
+
+    # Demonstração pública: visitante entra sem cadastro, com dados fictícios e temporários
+    DEMO_MODE: bool = False
+    DEMO_TTL_HOURS: int = 24
+    DEMO_MAX_USERS: int = 200
 
     # Redis
     REDIS_URL: str = "redis://localhost:6379/0"
@@ -41,6 +47,15 @@ class Settings(BaseSettings):
     # Celery
     CELERY_BROKER_URL: str = "redis://localhost:6379/0"
     CELERY_RESULT_BACKEND: str = "redis://localhost:6379/0"
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def usar_driver_psycopg(cls, v: str) -> str:
+        """Neon e outros entregam postgres:// ou postgresql://; o driver instalado é o psycopg 3."""
+        for prefixo in ("postgres://", "postgresql://"):
+            if v.startswith(prefixo):
+                return "postgresql+psycopg://" + v.removeprefix(prefixo)
+        return v
 
 
 @lru_cache

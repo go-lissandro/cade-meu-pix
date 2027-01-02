@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
+from app.core.config import settings
 from app.core.security import (
     hash_password, verify_password,
     create_access_token, create_refresh_token, decode_token,
@@ -16,6 +17,11 @@ class AuthService:
         self.db = db
 
     def register(self, data: UserCreate) -> User:
+        if settings.DEMO_MODE:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cadastro fechado neste ambiente. Use a demonstração.",
+            )
         if self.repo.get_by_email(data.email):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
